@@ -599,3 +599,21 @@
 .ep-foot .ep-reader-state { display: grid; justify-items: center; gap: 0; line-height: 1.7; min-height: 3.4em; }
 .ep-foot .ep-reader-state span + span::before { content: none; }
 .ep-plate { max-width: 360px; }
+
+/* table of contents: fixed 8-row page, flipped with ‹ › so the book never grows */
+.leaf-left { display: flex; flex-direction: column; }
+.toc-row { height: 50px; min-height: 0; padding-top: 0; padding-bottom: 0; align-items: center; }
+.toc-num { line-height: 1; } .toc-dots { transform: none; }
+.toc { min-height: calc(8 * 50px + 7 * 4px); align-content: start; }
+.toc.turn-next { animation: toc-next .35s var(--ease-out) both; }
+.toc.turn-prev { animation: toc-prev .35s var(--ease-out) both; }
+@keyframes toc-next { from { opacity: 0; transform: translateX(18px); } }
+@keyframes toc-prev { from { opacity: 0; transform: translateX(-18px); } }
+.toc-pager { margin-top: auto; padding-top: 8px; display: flex; align-items: center; justify-content: center; gap: 16px; font-family: var(--f-display); font-size: 15px; color: #7a5a3a; }
+.toc-pager button {
+  min-height: 36px; padding: 0 14px; background: none; border: 1px solid rgba(58,42,26,.3); border-radius: 2px;
+  color: var(--parchment-ink); font: inherit; letter-spacing: .1em; cursor: pointer; transition: background .2s;
+}
+.toc-pager button:hover:not(:disabled) { background: rgba(74,32,36,.1); }
+.toc-pager button:disabled { opacity: .35; cursor: default; }
+@media (max-width: 860px) { .toc { min-height: 0; } .toc-row { height: auto; min-height: 48px; } }
