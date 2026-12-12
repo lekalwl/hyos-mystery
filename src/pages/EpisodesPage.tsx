@@ -11,6 +11,13 @@ export function EpisodesPage() {
   const episodes = data.episodes;
   const [selected, setSelected] = useState(episodes[0]?.id);
   const ep = episodes.find((e) => e.id === selected) ?? episodes[0];
+  // table of contents: 8 episodes per page, opened on the page of the selected one
+  const PER_PAGE = 8;
+  const pages = Math.max(1, Math.ceil(episodes.length / PER_PAGE));
+  const [page, setPage] = useState(() => Math.floor(Math.max(0, episodes.findIndex((e) => e.id === ep?.id)) / PER_PAGE));
+  const curPage = Math.min(page, pages - 1);
+  const [turn, setTurn] = useState<'next' | 'prev' | ''>('');
+  const go = (to: number) => { setTurn(to > curPage ? 'next' : 'prev'); setPage(to); };
   const last = latestBookmark(ep.id);
   const marks = getBookmarks(ep.id).filter(Boolean).length;
   const memo = getMemo(ep.id);
@@ -30,8 +37,8 @@ export function EpisodesPage() {
             <span>Contents</span>
             <small>목차</small>
           </h2>
-          <ol className="toc">
-            {episodes.map((e) => (
+          <ol className={`toc${turn ? ` turn-${turn}` : ''}`} key={curPage} start={curPage * PER_PAGE + 1}>
+            {episodes.slice(curPage * PER_PAGE, (curPage + 1) * PER_PAGE).map((e) => (
               <li key={e.id}>
                 <button
                   type="button"
@@ -51,6 +58,13 @@ export function EpisodesPage() {
               </li>
             ))}
           </ol>
+          {pages > 1 && (
+            <nav className="toc-pager" aria-label="목차 페이지">
+              <button type="button" onClick={() => go(curPage - 1)} disabled={curPage === 0} aria-label="이전 목차 페이지">‹ 이전</button>
+              <span>{curPage + 1} / {pages}</span>
+              <button type="button" onClick={() => go(curPage + 1)} disabled={curPage >= pages - 1} aria-label="다음 목차 페이지">다음 ›</button>
+            </nav>
+          )}
         </section>
 
         <span className="spine" aria-hidden="true" />
